@@ -1,0 +1,14 @@
+@host = http://localhost:5164
+
+# Giriş (demo hesap şifresi appsettings.Development.json -> Seed:DemoPassword)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+X-Requested-With: MudekApp
+
+{ "email": "dekan@demo.edu.tr", "sifre": "Demo2026!" }
+
+###
+GET {{host}}/api/dashboard
+
+###
+GET {{host}}/api/capacity

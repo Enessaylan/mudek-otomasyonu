@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<!--
+    MÜDEK Akreditasyon Karar Destek Otomasyonu
+    Geliştiren: Enes Saylan (213301126) · Selçuk Üniversitesi Teknoloji Fakültesi, Bilgisayar Mühendisliği
+    © 2026 Enes Saylan. Tüm hakları saklıdır.
+-->
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Enes Saylan">
+    <meta name="copyright" content="© 2026 Enes Saylan">
+    <meta name="description" content="MÜDEK Akreditasyon Karar Destek Otomasyonu - Selçuk Üniversitesi Teknoloji Fakültesi">
+    <title>MÜDEK Otomasyonu - Teknoloji Fakültesi</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/app.css?v=12">
+</head>
+<body class="bg-slate-50 font-sans antialiased text-slate-800">
+
+    <!-- ================= GİRİŞ EKRANI ================= -->
+    <section id="loginScreen" class="hidden min-h-screen flex items-center justify-center p-4 login-art">
+        <div class="w-full max-w-4xl grid md:grid-cols-2 bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <div class="hidden md:flex flex-col justify-between bg-indigo-700 text-white p-10">
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <h1 class="text-2xl font-bold leading-snug">MÜDEK Akreditasyon<br>Karar Destek Otomasyonu</h1>
+                    <p class="text-indigo-200 text-sm mt-3">Teknoloji Fakültesi Dekanlığı</p>
+                </div>
+                <ul class="space-y-3 text-sm text-indigo-100">
+                    <li><i class="fa-solid fa-file-circle-check w-5"></i> Son tarihli kanıt belgesi toplama</li>
+                    <li><i class="fa-solid fa-microscope w-5"></i> Laboratuvar kapasite analizi (Ölçüt 7)</li>
+                    <li><i class="fa-solid fa-wallet w-5"></i> İhtiyaç, ödenek ve gider takibi (Ölçüt 8)</li>
+                    <li><i class="fa-solid fa-calendar-days w-5"></i> Ders programı ve fakülte takvimi</li>
+                </ul>
+                <p id="loginSurum" class="text-[11px] text-indigo-200 mt-6">© 2026 Enes Saylan</p>
+            </div>
+            <div class="p-8 md:p-10">
+                <h2 class="text-2xl font-bold text-slate-800">Giriş Yap</h2>
+                <p class="text-sm text-slate-500 mt-1">Giriş türünü seçin, ardından kurumsal e-posta ve şifrenizi girin.</p>
+                <div id="serverWarning" class="hidden mt-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3"></div>
+                <div id="roleTabs" class="grid grid-cols-3 gap-2 mt-6" role="radiogroup" aria-label="Giriş türü">
+                    <button type="button" class="role-tab" data-rol="yonetim" role="radio"><i class="fa-solid fa-building-columns"></i><span>Rektör / Dekan</span></button>
+                    <button type="button" class="role-tab" data-rol="bolum" role="radio"><i class="fa-solid fa-sitemap"></i><span>Bölüm Başkanı</span></button>
+                    <button type="button" class="role-tab" data-rol="ogretim" role="radio"><i class="fa-solid fa-chalkboard-user"></i><span>Öğretim Üyesi</span></button>
+                </div>
+                <form id="loginForm" class="mt-5 space-y-4" autocomplete="on">
+                    <div>
+                        <label class="lbl" for="loginEmail">E-posta</label>
+                        <input id="loginEmail" type="email" class="inp" required autocomplete="username" placeholder="ad.soyad@universite.edu.tr">
+                    </div>
+                    <div>
+                        <label class="lbl" for="loginPassword">Şifre</label>
+                        <input id="loginPassword" type="password" class="inp" required autocomplete="current-password">
+                    </div>
+                    <div id="loginError" role="alert" class="hidden text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3"></div>
+                    <button type="submit" id="loginBtn" class="btn btn-primary w-full justify-center py-3"><i class="fa-solid fa-right-to-bracket"></i> Giriş Yap</button>
+                </form>
+                <div id="demoAccounts" class="hidden mt-6 border-t pt-4">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Demo hesaplar (yalnızca yerel geliştirme)</p>
+                    <div id="demoList" class="grid gap-1.5 max-h-56 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= UYGULAMA ================= -->
+    <div id="appScreen" class="hidden flex h-screen h-[100dvh] overflow-hidden">
+        <!-- Mobil karartma -->
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 sidebar-art text-slate-300 flex flex-col shadow-xl -translate-x-full lg:translate-x-0 transition-transform">
+            <div class="p-5 border-b border-white/10 flex items-center gap-3">
+                <div class="bg-indigo-600 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-600/30">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-white text-base tracking-wide">MÜDEK OS</h1>
+                    <p class="text-xs text-indigo-400 font-medium">Teknoloji Fakültesi</p>
+                </div>
+            </div>
+            <nav id="nav" class="flex-1 px-3 py-4 space-y-1 text-sm overflow-y-auto"></nav>
+            <div class="p-4 border-t border-white/10 text-xs">
+                <div id="sideUser" class="text-slate-200 font-semibold truncate"></div>
+                <div id="sideRole" class="text-slate-400 truncate"></div>
+                <button type="button" id="imzaBtn" class="mt-3 text-[11px] text-slate-400 hover:text-indigo-200 transition" title="Hakkında" aria-label="Hakkında">E. Saylan</button>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col overflow-hidden min-w-0 app-canvas">
+            <header class="glass-header relative z-30 border-b border-slate-200/70 px-4 lg:px-8 py-3 flex justify-between items-center gap-3 shadow-sm">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="menuBtn" class="lg:hidden text-slate-600 text-xl px-2" aria-label="Menü"><i class="fa-solid fa-bars"></i></button>
+                    <h2 id="pageTitle" class="text-lg font-bold text-slate-800 truncate">Gösterge Paneli</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="roleBadge" class="hidden sm:inline-flex text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100"></span>
+                    <div class="relative">
+                        <button id="bildirimBtn" type="button" class="btn btn-light relative" title="Bildirimler" aria-label="Bildirimler" aria-haspopup="true" aria-expanded="false" aria-controls="bildirimPanel">
+                            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                            <span id="bildirimSayi" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center"></span>
+                        </button>
+                        <div id="bildirimPanel" class="hidden absolute right-0 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border z-40 overflow-hidden" role="region" aria-label="Bildirimler">
+                            <div class="flex justify-between items-center px-4 py-3 border-b bg-slate-50">
+                                <h3 class="font-bold text-sm text-slate-800">Bildirimler</h3>
+                                <button type="button" id="bildirimTumu" class="text-xs font-semibold text-indigo-700 hover:underline">Tümünü okundu say</button>
+                            </div>
+                            <div id="bildirimListe" class="max-h-[60vh] overflow-y-auto"></div>
+                        </div>
+                    </div>
+                    <button id="profileBtn" class="btn btn-light" title="Profil ve şifre"><i class="fa-solid fa-user-gear"></i><span class="hidden md:inline">Profil</span></button>
+                    <button id="logoutBtn" class="btn btn-light" title="Çıkış"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden md:inline">Çıkış</span></button>
+                </div>
+            </header>
+            <div id="page" class="flex-1 overflow-y-auto p-4 lg:p-8"></div>
+        </main>
+    </div>
+
+    <!-- ================= MODAL ================= -->
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div id="modalBox" class="bg-white rounded-2xl w-full max-w-lg shadow-2xl my-auto">
+            <div class="flex justify-between items-center border-b px-6 py-4">
+                <h3 id="modalTitle" class="font-bold text-slate-800 text-lg"></h3>
+                <button type="button" id="modalClose" class="text-slate-400 hover:text-slate-700 text-2xl leading-none" aria-label="Kapat">&times;</button>
+            </div>
+            <div id="modalBody" class="px-6 py-5 text-sm text-slate-700 max-h-[70vh] overflow-y-auto"></div>
+            <div id="modalFooter" class="flex justify-end gap-2 px-6 py-4 border-t bg-slate-50 rounded-b-2xl"></div>
+        </div>
+    </div>
+
+    <div id="toasts" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-[60] space-y-2 w-80 max-w-[calc(100vw-2rem)]"></div>
+
+    <script src="js/core.js?v=12"></script>
+    <script src="js/pages.js?v=12"></script>
+    <script src="js/takvim.js?v=12"></script>
+</body>
+</html>

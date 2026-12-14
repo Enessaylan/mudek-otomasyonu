@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+App_Data/
+*.user
+yayin/
+SUNUM_GIRIS.txt
+# Rapor, sunum ve yedek dosyaları depoya girmez
+/*.zip
+/*.pptx
+/*.docx
+/*.pdf
+/Sunum_Konusma_Metni.md

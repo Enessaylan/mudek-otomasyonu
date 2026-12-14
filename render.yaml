@@ -1,0 +1,28 @@
+# Render Blueprint – MÜDEK Otomasyonu (ücretsiz plan, tanıtım / demo amaçlı)
+#
+# Ücretsiz planda kalıcı disk yoktur: servis uyuduğunda veya yeniden başladığında veritabanı sıfırlanır
+# ve demo verileri o günün tarihine göre yeniden yüklenir. Gerçek kullanım için üniversite sunucusu önerilir
+# (bkz. CANLIYA_ALMA.md).
+services:
+  - type: web
+    name: mudek-otomasyonu
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./MudekOtomasyonu/Dockerfile
+    dockerContext: ./MudekOtomasyonu
+    healthCheckPath: /saglik
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      # Render, HTTPS'i kendi vekil sunucusunda sonlandırır; gerçek istemci IP'si ve şeması X-Forwarded-* başlıklarından okunur
+      - key: ReverseProxy__Enabled
+        value: "true"
+      - key: Seed__DemoData
+        value: "true"
+      # Demo hesapların ortak şifresi: Render, Blueprint oluşturulurken bu değeri sizden ister (depoya yazılmaz)
+      - key: Seed__DemoPassword
+        sync: false
+      # İsteğe bağlı Gmail bildirimleri: Render panelinde Eposta__Etkin=true, Eposta__SmtpSunucu=smtp.gmail.com,
+      # Eposta__KullaniciAdi, Eposta__GonderenAdres ve Eposta__Sifre (Gmail uygulama şifresi) eklenerek açılır.

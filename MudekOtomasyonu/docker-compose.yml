@@ -1,0 +1,21 @@
+# Linux sunucuda çalıştırma:
+#   1) .env dosyası oluşturun (bkz. .env.ornek) ve ilk yönetici bilgilerini yazın
+#   2) docker compose up -d --build
+#   3) Önüne HTTPS sağlayan Nginx koyun (bkz. deploy/nginx.conf)
+services:
+  mudek:
+    build: .
+    image: mudek-otomasyonu:1.0.0
+    container_name: mudek-otomasyonu
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"     # yalnızca sunucunun kendisinden erişilir; dışarıya Nginx açar
+    environment:
+      ReverseProxy__Enabled: "true"
+      Seed__AdminEmail: ${MUDEK_ADMIN_EMAIL}
+      Seed__AdminPassword: ${MUDEK_ADMIN_PASSWORD}
+    volumes:
+      - mudek-veri:/app/App_Data
+
+volumes:
+  mudek-veri:
